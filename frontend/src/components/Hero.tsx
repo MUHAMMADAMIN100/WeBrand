@@ -37,6 +37,13 @@ export default function Hero() {
             the 88rem container stops growing). */}
         <div className="relative flex flex-1 flex-col">
           <h1 className="relative z-10 font-display text-[9.4vw] leading-none tracking-[-0.04em] text-ink-950 sm:text-[8vw] lg:text-[min(7.6vw,6.85rem)]">
+            {/* What the page is, in the words people search with. Part of the h1,
+                in flow: 2.25rem tall with its margin (3rem from lg) — the mark
+                below is moved down by exactly that. Static: the headline is the
+                one orchestrated entrance. */}
+            <span className="mb-4 block font-sans text-sm font-semibold tracking-normal text-ink-600 lg:mb-6 lg:text-base">
+              Маркетинговое агентство в Душанбе
+            </span>{' '}
             <span className="hero-line">
               <span className="font-light">Превращаем бизнес</span>
             </span>{' '}
@@ -47,8 +54,8 @@ export default function Hero() {
 
           <div className="hero-fade relative z-10 mt-8 flex max-w-xl flex-col gap-8 lg:mt-12">
             <p className="max-w-lg text-pretty text-base leading-relaxed text-ink-600 lg:text-lg">
-              Маркетинговое агентство в Душанбе. Разрабатываем сайты, выстраиваем бренд, привлекаем
-              клиентов через SMM и контекстную рекламу. Комплексные решения, которые приносят прибыль.
+              Разрабатываем сайты, выстраиваем бренд, привлекаем клиентов через SMM и контекстную
+              рекламу. Комплексные решения, которые приносят прибыль.
             </p>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -68,8 +75,9 @@ export default function Hero() {
               body copy, which it would make unreadable.
               Phones: tucked into the gap right of «бизнес», behind the heavy line.
               Desktop: rises behind the end of the headline's second line; its top
-              tracks the headline's height (2 lines × the 7.6vw / 6.85rem size). */}
-          <div className="pointer-events-none absolute -right-[9%] top-[7vw] -z-10 w-[54%] sm:-right-[4%] sm:top-[5vw] sm:w-[40%] lg:-right-[5%] lg:top-[calc(min(15.2vw,13.7rem)-4.5rem)] lg:w-[52%]">
+              tracks the headline's height (2 lines × the 7.6vw / 6.85rem size).
+              Every offset includes the h1's kicker line: 2.25rem, 3rem from lg. */}
+          <div className="pointer-events-none absolute -right-[9%] top-[calc(7vw+2.25rem)] -z-10 w-[54%] sm:-right-[4%] sm:top-[calc(5vw+2.25rem)] sm:w-[40%] lg:-right-[5%] lg:top-[calc(min(15.2vw,13.7rem)-1.5rem)] lg:w-[52%]">
             <HeroVisual className="aspect-[4/3] w-full" />
             {/* Contact shadow: grounds the balloon on the page. */}
             <div className="absolute inset-x-[16%] -bottom-[3%] hidden h-[9%] rounded-[50%] bg-ink-950/25 blur-2xl lg:block" />
