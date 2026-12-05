@@ -7,10 +7,12 @@ import { services, contacts, type Service, type SubService } from '../data/conte
 import { useModal } from '../context/ModalContext'
 import { directionsForService } from '../lib/serviceDirections'
 import { SERVICE_HIGHLIGHT_EVENT, serviceAnchorId } from '../lib/serviceAnchors'
+import { SERVICE_PAGE_BY_CARD } from '../data/serviceLinks'
 import { openTelegram } from '../lib/telegram'
 import { useCapabilities } from '../lib/capabilities'
 import { cn } from '../lib/utils'
 import Button from './ui/Button'
+import IntentLink from './ui/IntentLink'
 import RevealText from './motion/RevealText'
 
 /** Briefly flag the card a hero chip just sent the user to. Listens to the hash
@@ -58,6 +60,7 @@ const THEMES = [
     row: 'hover:bg-white/10 focus-visible:ring-lime',
     ring: 'ring-lime',
     button: 'lime',
+    more: 'decoration-white/40 hover:decoration-white focus-visible:ring-lime',
   },
   {
     card: 'bg-ink-950 text-paper',
@@ -66,6 +69,7 @@ const THEMES = [
     row: 'hover:bg-white/10 focus-visible:ring-lime',
     ring: 'ring-lime',
     button: 'lime',
+    more: 'decoration-white/40 hover:decoration-white focus-visible:ring-lime',
   },
   {
     card: 'bg-lime text-ink-950',
@@ -74,6 +78,7 @@ const THEMES = [
     row: 'hover:bg-ink-950/10 focus-visible:ring-ink-950',
     ring: 'ring-brand-600',
     button: 'ink',
+    more: 'decoration-ink-950/40 hover:decoration-ink-950 focus-visible:ring-ink-950',
   },
   {
     card: 'border border-ink-200 bg-white text-ink-950',
@@ -82,6 +87,7 @@ const THEMES = [
     row: 'hover:bg-paper focus-visible:ring-brand-600',
     ring: 'ring-brand-600',
     button: 'ink',
+    more: 'decoration-ink-300 hover:decoration-ink-950 focus-visible:ring-brand-600',
   },
 ] as const
 
@@ -154,6 +160,7 @@ type CardProps = {
 
 function ServiceCard({ service, index, total, progress, animate, highlighted, onOrder, onSubClick }: CardProps) {
   const theme = THEMES[index % THEMES.length]
+  const page = SERVICE_PAGE_BY_CARD[service.id]
 
   // While the cards after this one slide over it, it settles back a little —
   // the pile reads as depth instead of as a flat overlap. The last card has
@@ -192,11 +199,23 @@ function ServiceCard({ service, index, total, progress, animate, highlighted, on
             <p className={cn('mt-4 max-w-md text-base leading-relaxed lg:text-lg', theme.muted)}>
               {service.description}
             </p>
-            <div className="mt-8 lg:mt-auto lg:pt-10">
+            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4 lg:mt-auto lg:pt-10">
               <Button onClick={onOrder} variant={theme.button} size="lg">
                 Заказать
                 <ArrowUpRight className="h-5 w-5 transition-transform duration-300 ease-expo group-hover/btn:rotate-45" aria-hidden="true" />
               </Button>
+              {/* The service's own page: everything this card lists, in full. */}
+              {page && (
+                <IntentLink
+                  href={page}
+                  className={cn(
+                    'rounded text-base font-semibold underline underline-offset-4 transition-[text-decoration-color] duration-300 focus-visible:outline-none focus-visible:ring-2',
+                    theme.more,
+                  )}
+                >
+                  Подробнее об услуге
+                </IntentLink>
+              )}
             </div>
           </div>
 

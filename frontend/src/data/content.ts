@@ -511,6 +511,15 @@ export const portfolio: PortfolioItem[] = [
   },
 ]
 
+// How a project runs — the «Как мы работаем» section on the home page and on
+// every service page. A real sequence, so it is the one place that carries numbers.
+export const processSteps = [
+  { num: "01", title: "Брифинг", desc: "Изучаем ваш бизнес, цели, аудиторию и конкурентов." },
+  { num: "02", title: "Стратегия", desc: "Создаём план роста, визуальную концепцию и тех. задание." },
+  { num: "03", title: "Реализация", desc: "Разрабатываем, дизайним и запускаем — на согласованных этапах." },
+  { num: "04", title: "Рост", desc: "Привлекаем клиентов, измеряем результат и масштабируем." },
+]
+
 export type FaqItem = {
   q: string
   a: string

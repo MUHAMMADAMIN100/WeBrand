@@ -14,9 +14,9 @@ import { pageMetadata } from '../lib/seo'
 // rewrite in next.config.mjs maps it onto the second route. Reading the query
 // string in the page itself would force a server render on every single visit.
 
-const PAGE_TITLE = 'Блог и новости Webrand — digital, сайты, SMM и реклама в Душанбе'
+const PAGE_TITLE = 'Блог и новости WebRand — digital, сайты, SMM и реклама в Душанбе'
 const PAGE_DESC =
-  'Статьи о веб-разработке, дизайне, брендинге, SMM, рекламе и онлайн-эквайринге для бизнеса в Таджикистане. Экспертный блог digital-агентства Webrand.'
+  'Статьи о веб-разработке, дизайне, брендинге, SMM, рекламе и онлайн-эквайринге для бизнеса в Таджикистане. Экспертный блог digital-агентства WebRand.'
 
 function pageHref(p: number): string {
   return p > 1 ? `/news?page=${p}` : '/news'

@@ -27,7 +27,10 @@ export default function CTA() {
               Свободны для новых проектов
             </p>
 
-            <RevealText as="h2" className="mt-7 font-display text-[clamp(2.4rem,8.4vw,8rem)] font-black leading-[0.95] tracking-[-0.045em]">
+            {/* From lg the heading shares the row with the contact cards: «вырасти?»
+                is ~6.2em wide, so the size follows the 7/12 column, or the «?» runs
+                into the «Позвонить» card. */}
+            <RevealText as="h2" className="mt-7 font-display text-[clamp(2.4rem,8.4vw,8rem)] font-black leading-[0.95] tracking-[-0.045em] lg:text-[clamp(2.4rem,7.9vw,7.75rem)]">
               Готовы вырасти?
             </RevealText>
 
@@ -52,7 +55,7 @@ export default function CTA() {
                 <Phone className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>
                   <span className="block text-sm text-white/90 transition-colors group-hover:text-ink-600">Позвонить</span>
-                  <span className="block font-display text-lg font-bold tracking-tight lg:text-xl">{contacts.phone}</span>
+                  <span className="block whitespace-nowrap font-display text-lg font-bold tracking-tight xl:text-xl">{contacts.phone}</span>
                 </span>
               </span>
               <ArrowUpRight className="h-5 w-5 shrink-0 transition-transform duration-300 ease-expo group-hover:rotate-45" aria-hidden="true" />

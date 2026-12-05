@@ -4,11 +4,15 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Instagram } from 'lucide-react'
 import Button from '../../../components/ui/Button'
+import IntentLink from '../../../components/ui/IntentLink'
+import JsonLd from '../../../components/JsonLd'
 import SiteShell from '../../../components/SiteShell'
 import CasePoster from '../../../components/portfolio/CasePoster'
 import { SITE_URL, getProjectBySlug, getProjects } from '../../../lib/api'
+import { breadcrumbJsonLd, organizationRef, type Crumb } from '../../../lib/jsonLd'
 import { pageMetadata } from '../../../lib/seo'
 import type { PortfolioItem } from '../../../data/content'
+import { SERVICE_BY_CATEGORY, serviceLink, type ServiceLink } from '../../../data/serviceLinks'
 
 // Rendered once and served from the cache; refreshed when the admin saves
 // something and re-checked every five minutes (see lib/api.ts, REVALIDATE).
@@ -28,9 +32,32 @@ export async function generateStaticParams(): Promise<Params[]> {
 }
 
 // Pre-select the quiz direction on the brief from the project's category:
-// SMM → smm, Разработка (everything else) → dev.
+// SMM → smm, Дизайн → design, Реклама → ads, Разработка (and anything else) → dev.
 function directionFor(category: string): string {
-  return category === 'SMM' ? 'smm' : 'dev'
+  return ({ SMM: 'smm', Дизайн: 'design', Реклама: 'ads' } as Record<string, string>)[category] ?? 'dev'
+}
+
+/** The service page a case belongs to, by its portfolio category. */
+function serviceFor(category: string): ServiceLink | null {
+  const key = SERVICE_BY_CATEGORY[category]
+  return key ? serviceLink(key) : null
+}
+
+/** What was done, in the words people search with — for the case's <title>. */
+const WORK_BY_CATEGORY: Record<string, string> = {
+  Разработка: 'разработка сайта',
+  SMM: 'SMM-продвижение',
+  Дизайн: 'дизайн и брендинг',
+  Реклама: 'таргетированная реклама',
+}
+
+function caseCrumbs(project: PortfolioItem, slug: string): Crumb[] {
+  const service = serviceFor(project.category)
+  return [
+    { name: 'Главная', path: '/' },
+    ...(service ? [{ name: service.name, path: service.path }] : []),
+    { name: project.name, path: `/portfolio/${slug}` },
+  ]
 }
 
 // The live project behind a case: the admin's «Ссылка на кейс» (`url`), filled
@@ -60,11 +87,17 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug } = await params
   const { data: project, status } = await getProject(slug)
   if (status === 'notfound' || !project) {
-    return { title: 'Кейс не найден — Webrand', robots: { index: false } }
+    return { title: 'Кейс не найден — WebRand', robots: { index: false } }
   }
-  const description = (project.case_description || project.description || project.subtitle || '').slice(0, 300)
+  const work = WORK_BY_CATEGORY[project.category]
+  const about = (project.case_description || project.description || project.subtitle || '').trim()
+  // «Кейс WebRand: разработка сайта для Khotiri Jam. <what the admin wrote>»
+  const description = [work ? `Кейс WebRand: ${work} для ${project.name}.` : `Кейс WebRand: ${project.name}.`, about]
+    .filter(Boolean)
+    .join(' ')
+    .slice(0, 300)
   return pageMetadata({
-    title: `${project.name} — кейс Webrand`,
+    title: work ? `${project.name} — ${work} | кейс WebRand` : `${project.name} — кейс WebRand`,
     description,
     path: `/portfolio/${project.slug ?? slug}`,
     image: project.cover || undefined,
@@ -110,13 +143,25 @@ function CaseBody({ project }: { project: PortfolioItem }) {
   const direction = directionFor(project.category)
   const live = liveLinkFor(project)
   const LiveIcon = live?.kind === 'instagram' ? Instagram : ArrowUpRight
+  const service = serviceFor(project.category)
 
   return (
     <>
       <header className="mt-7">
-        <span className="inline-flex rounded-full border border-ink-200 bg-white px-3.5 py-1.5 text-xs font-bold text-ink-950">
-          {project.category}
-        </span>
+        {/* The case's service, and the way to its page. */}
+        {service ? (
+          <IntentLink
+            href={service.path}
+            className="group inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3.5 py-1.5 text-xs font-bold text-ink-950 transition-colors duration-300 ease-expo hover:border-ink-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+          >
+            {service.name}
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 ease-expo group-hover:rotate-45" aria-hidden="true" />
+          </IntentLink>
+        ) : (
+          <span className="inline-flex rounded-full border border-ink-200 bg-white px-3.5 py-1.5 text-xs font-bold text-ink-950">
+            {project.category}
+          </span>
+        )}
         <h1 className="mt-5 font-display text-display-xl font-black text-ink-950">{project.name}</h1>
         {project.subtitle && (
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-600 lg:text-xl">{project.subtitle}</p>
@@ -217,10 +262,10 @@ function CaseBody({ project }: { project: PortfolioItem }) {
   )
 }
 
-/** Per-case JSON-LD (CreativeWork), server-rendered into the page. */
+/** Per-case JSON-LD (CreativeWork + where it sits: home › service › case). */
 function CaseJsonLd({ project, slug }: { project: PortfolioItem; slug: string }) {
   const url = `${SITE_URL}/portfolio/${slug}`
-  const jsonLd = {
+  const work = {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
     name: project.name,
@@ -228,10 +273,8 @@ function CaseJsonLd({ project, slug }: { project: PortfolioItem; slug: string })
     description: project.case_description || project.description || project.subtitle || project.name,
     ...(project.cover ? { image: [project.cover] } : {}),
     inLanguage: 'ru-RU',
-    creator: { '@type': 'Organization', name: 'Webrand', url: SITE_URL },
+    creator: organizationRef(),
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
   }
-  return (
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-  )
+  return <JsonLd data={[work, breadcrumbJsonLd(caseCrumbs(project, slug))]} />
 }

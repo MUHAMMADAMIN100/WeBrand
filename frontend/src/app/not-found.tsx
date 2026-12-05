@@ -7,7 +7,7 @@ import { ArrowLeft } from 'lucide-react'
 export default function NotFound() {
   return (
     <main className="relative isolate flex min-h-screen flex-col justify-center overflow-hidden px-5 py-16 lg:px-10">
-      <title>Страница не найдена — Webrand</title>
+      <title>Страница не найдена — WebRand</title>
       <meta name="robots" content="noindex" />
 
       <div className="bg-grid pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />

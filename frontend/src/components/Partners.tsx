@@ -41,7 +41,7 @@ export default function Partners() {
           Нам доверяют
         </RevealText>
         <p className="max-w-sm text-base leading-relaxed text-ink-600 lg:pb-2 lg:text-right">
-          Компании из разных отраслей выбирают Webrand для роста своего бизнеса.
+          Компании из разных отраслей выбирают WebRand для роста своего бизнеса.
         </p>
       </div>
 

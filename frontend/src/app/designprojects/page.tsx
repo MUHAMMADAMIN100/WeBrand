@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import HomeContent from '../../components/HomeContent'
-import { pageMetadata } from '../../lib/seo'
+import { HOME_DESCRIPTION, HOME_TITLE, pageMetadata } from '../../lib/seo'
 
 // /designprojects is a client-side filter of the same home content, so its
 // canonical points at the home page (matches /devprojects, /smmprojects).
@@ -8,9 +8,8 @@ import { pageMetadata } from '../../lib/seo'
 export const revalidate = 300
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Webrand — Комплексные digital-решения для бизнеса',
-  description:
-    'Webrand — digital-агентство в Душанбе. Разработка сайтов, дизайн и брендинг, SMM, эквайринг и продвижение для бизнеса.',
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
   path: '/',
 })
 

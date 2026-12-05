@@ -9,9 +9,9 @@ import { pageMetadata } from '../../lib/seo'
 export const revalidate = 300
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Вакансии Webrand — работа в digital-агентстве в Душанбе',
+  title: 'Вакансии WebRand — работа в digital-агентстве в Душанбе',
   description:
-    'Открытые вакансии Webrand: дизайнер, SMM-специалист, разработчик и другие роли. Присоединяйтесь к команде digital-агентства в Душанбе.',
+    'Открытые вакансии WebRand: дизайнер, SMM-специалист, разработчик и другие роли. Присоединяйтесь к команде digital-агентства в Душанбе.',
   path: '/vacancies',
 })
 

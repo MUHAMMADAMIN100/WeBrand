@@ -152,12 +152,12 @@ export default function Navbar() {
           <SectionLink
             hash="#top"
             className="relative z-50 flex shrink-0 select-none items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-4"
-            aria-label="Webrand — на главную"
+            aria-label="WebRand — на главную"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={open ? '/logos/main-logo-dark.webp' : '/logos/main-logo.webp'}
-              alt="Webrand"
+              alt="WebRand"
               width={388}
               height={81}
               className={cn(

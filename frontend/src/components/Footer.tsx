@@ -3,9 +3,11 @@
 import { ArrowUp, Instagram, Send } from 'lucide-react'
 import Link from 'next/link'
 import { contacts, nav } from '../data/content'
+import { SERVICE_LINKS } from '../data/serviceLinks'
 import { useModal } from '../context/ModalContext'
 import { openTelegram } from '../lib/telegram'
 import Button from './ui/Button'
+import IntentLink from './ui/IntentLink'
 import SectionLink from './ui/SectionLink'
 
 const linkClass =
@@ -27,14 +29,14 @@ export default function Footer() {
           <div className="lg:col-span-5">
             <SectionLink
               hash="#top"
-              aria-label="Webrand — на главную"
+              aria-label="WebRand — на главную"
               className="inline-flex rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime focus-visible:ring-offset-4 focus-visible:ring-offset-ink-950"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logos/main-logo-dark.webp" alt="Webrand" width={388} height={81} loading="lazy" className="h-9 w-auto object-contain" />
+              <img src="/logos/main-logo-dark.webp" alt="WebRand" width={388} height={81} loading="lazy" className="h-9 w-auto object-contain" />
             </SectionLink>
             <p className="mt-6 max-w-sm text-base leading-relaxed text-paper/65">
-              Комплексные digital-решения для бизнеса в Душанбе. Сайты, дизайн, SMM и продвижение.
+              Маркетинговое агентство полного цикла в Душанбе: сайты, дизайн, SMM и реклама.
             </p>
             <address className="mt-7 flex flex-col items-start gap-2 not-italic">
               <a href={`mailto:${contacts.email}`} className="rounded text-base font-semibold text-paper transition-colors hover:text-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime">
@@ -65,6 +67,26 @@ export default function Footer() {
               <Link href="/news" className={linkClass}>
                 Блог
               </Link>
+            </nav>
+
+            {/* Every service page, from every page of the site. Prefetched on
+                intent: the footer is on screen at the end of every visit. */}
+            <nav aria-labelledby="footer-services" className="flex flex-col gap-3 lg:items-end">
+              <p id="footer-services" className="text-sm font-semibold text-paper/65">
+                Услуги
+              </p>
+              <ul className="flex flex-wrap gap-x-6 gap-y-2 lg:justify-end">
+                {SERVICE_LINKS.map((s) => (
+                  <li key={s.key}>
+                    <IntentLink
+                      href={s.path}
+                      className="rounded text-base font-semibold text-paper/85 transition-colors duration-300 hover:text-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime focus-visible:ring-offset-4 focus-visible:ring-offset-ink-950"
+                    >
+                      {s.name}
+                    </IntentLink>
+                  </li>
+                ))}
+              </ul>
             </nav>
 
             <div className="flex flex-wrap items-center gap-3">

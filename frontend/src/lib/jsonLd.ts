@@ -1,0 +1,147 @@
+// Structured data (schema.org JSON-LD) the pages render for search engines.
+//
+// One source for who the agency is, so the home page, the service pages, the
+// cases and the articles all describe the same business with the same name,
+// address and contacts. Every fact here is one the site already states in its
+// visible copy (contacts in data/content.ts) — structured data that disagrees
+// with the page is ignored at best.
+
+import { contacts, type FaqItem } from '../data/content'
+import { SERVICE_LINKS } from '../data/serviceLinks'
+import { SITE_URL } from './api'
+import { BRAND } from './seo'
+
+/** How people also spell it — the Latin «Webrand» and the Cyrillic forms
+ *  clients type into a search box. Structured data only: the visible footer
+ *  keeps the one spelling Meta checks. */
+const ALTERNATE_NAMES = ['Webrand', 'ВиБренд', 'Вибренд', 'Веб Бренд']
+
+const ORG_ID = `${SITE_URL}/#organization`
+const WEBSITE_ID = `${SITE_URL}/#website`
+
+const ADDRESS = {
+  '@type': 'PostalAddress',
+  streetAddress: 'ул. Абуабдуллохи Рудаки, 405, р-н Шохмансур',
+  addressLocality: 'Душанбе',
+  addressCountry: 'TJ',
+}
+
+const AREA_SERVED = [
+  { '@type': 'City', name: 'Душанбе' },
+  { '@type': 'Country', name: 'Таджикистан' },
+]
+
+/** Enough of the business to stand on its own inside another page's data. */
+function providerRef() {
+  return {
+    '@type': 'LocalBusiness',
+    '@id': ORG_ID,
+    name: BRAND,
+    url: `${SITE_URL}/`,
+    telephone: contacts.phoneRaw,
+    address: ADDRESS,
+  }
+}
+
+/** The agency itself, in full — on the home page. */
+export function organizationJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    ...providerRef(),
+    alternateName: ALTERNATE_NAMES,
+    description:
+      'Маркетинговое агентство полного цикла в Душанбе: разработка сайтов, SMM-продвижение, таргетированная реклама, дизайн и брендинг, онлайн-эквайринг.',
+    logo: `${SITE_URL}/logos/favicon-logo.png`,
+    image: `${SITE_URL}/og-image.png`,
+    email: contacts.email,
+    areaServed: AREA_SERVED,
+    sameAs: [contacts.socials.instagram, contacts.socials.telegram],
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: `Услуги ${BRAND}`,
+      itemListElement: SERVICE_LINKS.map((s) => ({
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: s.name, url: `${SITE_URL}${s.path}` },
+      })),
+    },
+  }
+}
+
+/** The site's name for search results (the line above the title) — home page. */
+export function websiteJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': WEBSITE_ID,
+    url: `${SITE_URL}/`,
+    name: BRAND,
+    alternateName: ALTERNATE_NAMES,
+    inLanguage: 'ru-RU',
+    publisher: { '@id': ORG_ID },
+  }
+}
+
+/** The organisation as the author/publisher of a page (articles, cases). */
+export function organizationRef() {
+  return { '@type': 'Organization', '@id': ORG_ID, name: BRAND, url: `${SITE_URL}/` }
+}
+
+export type Crumb = { name: string; path: string }
+
+export function breadcrumbJsonLd(crumbs: Crumb[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.name,
+      item: `${SITE_URL}${c.path === '/' ? '/' : c.path}`,
+    })),
+  }
+}
+
+export function faqJsonLd(items: FaqItem[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  }
+}
+
+export function serviceJsonLd({
+  name,
+  serviceType,
+  description,
+  path,
+  offers,
+}: {
+  name: string
+  serviceType: string
+  description: string
+  path: string
+  offers: { name: string; description: string }[]
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name,
+    serviceType,
+    description,
+    url: `${SITE_URL}${path}`,
+    provider: providerRef(),
+    areaServed: AREA_SERVED,
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name,
+      itemListElement: offers.map((o) => ({
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: o.name, description: o.description },
+      })),
+    },
+  }
+}

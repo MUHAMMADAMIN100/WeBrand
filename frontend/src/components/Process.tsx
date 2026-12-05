@@ -2,16 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
+import { processSteps as steps } from '../data/content'
 import { useCapabilities } from '../lib/capabilities'
 import { cn } from '../lib/utils'
-
-// A real sequence, so it is the one place on the page that carries numbers.
-const steps = [
-  { num: '01', title: 'Брифинг', desc: 'Изучаем ваш бизнес, цели, аудиторию и конкурентов.' },
-  { num: '02', title: 'Стратегия', desc: 'Создаём план роста, визуальную концепцию и тех. задание.' },
-  { num: '03', title: 'Реализация', desc: 'Разрабатываем, дизайним и запускаем — на согласованных этапах.' },
-  { num: '04', title: 'Рост', desc: 'Привлекаем клиентов, измеряем результат и масштабируем.' },
-]
 
 // Survive the page-subtree remount of a client-side navigation (see the note in
 // lib/capabilities.ts): start from what was last known, not from the fallback.

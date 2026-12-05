@@ -11,7 +11,7 @@ export default function ServerError() {
   return (
     <main className="relative isolate flex min-h-screen flex-col justify-center overflow-hidden bg-paper px-5 py-16 text-ink-950 lg:px-10">
       <Head>
-        <title>Страница временно недоступна — Webrand</title>
+        <title>Страница временно недоступна — WebRand</title>
         <meta name="robots" content="noindex" />
       </Head>
 

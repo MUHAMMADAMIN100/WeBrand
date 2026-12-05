@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug } = await params
   const { data: article, status } = await getArticle(slug)
   if (status === 'notfound' || !article) {
-    return { title: 'Страница не найдена — Webrand', robots: { index: false } }
+    return { title: 'Страница не найдена — WebRand', robots: { index: false } }
   }
   return pageMetadata({
     title: article.meta_title || article.title,
@@ -130,10 +130,10 @@ function ArticleJsonLd({ article }: { article: NewsArticle }) {
     datePublished: article.published_at,
     dateModified: article.updated_at || article.published_at,
     inLanguage: 'ru-RU',
-    author: { '@type': 'Organization', name: 'Webrand', url: SITE_URL },
+    author: { '@type': 'Organization', name: 'WebRand', url: SITE_URL },
     publisher: {
       '@type': 'Organization',
-      name: 'Webrand',
+      name: 'WebRand',
       logo: { '@type': 'ImageObject', url: `${SITE_URL}/og-image.png` },
     },
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },

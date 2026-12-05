@@ -4,12 +4,22 @@ import { GoogleAnalytics } from '@next/third-parties/google'
 import { Providers } from './providers'
 import { SITE_URL } from '../lib/api'
 import { fontVariables } from '../lib/fonts'
+import { BRAND, HOME_DESCRIPTION, HOME_TITLE } from '../lib/seo'
+
+// Search Console / Yandex.Webmaster ownership codes, from the environment so
+// confirming the site takes a Vercel variable and a redeploy, not a code change.
+// The value is the `content` of the meta tag each service gives you.
+const verification = {
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+  ...(process.env.YANDEX_VERIFICATION ? { yandex: process.env.YANDEX_VERIFICATION } : {}),
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Webrand — Комплексные digital-решения для бизнеса',
-  description:
-    'Webrand — digital-агентство в Душанбе. Разработка сайтов, дизайн и брендинг, SMM, эквайринг и продвижение для бизнеса.',
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  applicationName: BRAND,
+  ...(Object.keys(verification).length ? { verification } : {}),
   icons: {
     icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
     apple: [{ url: '/logos/favicon-logo.png' }],

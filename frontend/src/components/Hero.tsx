@@ -47,8 +47,8 @@ export default function Hero() {
 
           <div className="hero-fade relative z-10 mt-8 flex max-w-xl flex-col gap-8 lg:mt-12">
             <p className="max-w-lg text-pretty text-base leading-relaxed text-ink-600 lg:text-lg">
-              Разрабатываем сайты, выстраиваем бренд, привлекаем клиентов через SMM и контекстную
-              рекламу. Комплексные решения, которые приносят прибыль.
+              Маркетинговое агентство в Душанбе. Разрабатываем сайты, выстраиваем бренд, привлекаем
+              клиентов через SMM и контекстную рекламу. Комплексные решения, которые приносят прибыль.
             </p>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

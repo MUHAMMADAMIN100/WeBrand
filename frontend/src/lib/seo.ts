@@ -1,5 +1,15 @@
 import type { Metadata } from 'next'
 
+/** The brand as it is written in the footer and in the Meta business profile. */
+export const BRAND = 'WebRand'
+
+/** The home page's <head> — also the portfolio filter routes', which are the
+ *  same page (their canonical is `/`). Leads with what people search for:
+ *  «маркетинговое агентство в Душанбе». */
+export const HOME_TITLE = 'Маркетинговое агентство в Душанбе — сайты, SMM, брендинг | WebRand'
+export const HOME_DESCRIPTION =
+  'WebRand — маркетинговое агентство в Душанбе: разработка сайтов, SMM-продвижение, таргетированная реклама, дизайн и брендинг. Первая консультация бесплатно.'
+
 // Per-page <head> builder — the Metadata-API equivalent of the old <Seo> helper.
 // `metadataBase` (set in app/layout.tsx to SITE_URL) turns the relative
 // canonical/image paths into absolute https://webrand.tj/... URLs, so every page
@@ -32,7 +42,7 @@ export function pageMetadata({
     openGraph: {
       type,
       locale: 'ru_RU',
-      siteName: 'Webrand',
+      siteName: BRAND,
       title,
       description,
       url: path,

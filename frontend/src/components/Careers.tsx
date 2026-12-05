@@ -61,7 +61,7 @@ export default function Careers({
     <section id="careers" className="anchor-target relative pb-16 pt-28 md:pb-24 md:pt-36 lg:pb-32">
       <div className="mx-auto max-w-[88rem] px-5 lg:px-10">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <Heading className="font-display text-display-xl font-black text-ink-950">Присоединяйся к команде</Heading>
+          <Heading className="font-display text-display-xl font-black text-ink-950 max-[400px]:text-[8.4vw]">Присоединяйся к команде</Heading>
           <p className="max-w-sm text-base leading-relaxed text-ink-600 lg:pb-2 lg:text-right">
             Мы растём и ищем людей, которым нравится делать сильные digital-продукты. Откликнись —
             расскажем подробнее и обсудим условия.

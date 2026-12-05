@@ -23,7 +23,7 @@ function parsePage(raw: string): number | null {
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const page = parsePage((await params).page)
-  return page ? newsIndexMetadata(page) : { title: 'Страница не найдена — Webrand', robots: { index: false } }
+  return page ? newsIndexMetadata(page) : { title: 'Страница не найдена — WebRand', robots: { index: false } }
 }
 
 export default async function Page({ params }: { params: Promise<Params> }) {

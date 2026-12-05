@@ -28,7 +28,7 @@ export default function About() {
             {/* The agency's one-line pitch, set large; it fills in as it is read. */}
             <ScrollFillText
               className="font-display text-display-md font-medium text-ink-950"
-              text="Webrand — digital-агентство полного цикла. Мы помогаем бизнесу расти через современные сайты, сильный бренд и эффективный маркетинг."
+              text="WebRand — маркетинговое агентство полного цикла в Душанбе. Мы помогаем бизнесу расти через современные сайты, сильный бренд и эффективный маркетинг."
             />
             <p className="mt-8 max-w-xl text-base leading-relaxed text-ink-600 lg:text-lg">
               Среди наших клиентов — компании из самых разных ниш: медицина, e-commerce, рестораны,
