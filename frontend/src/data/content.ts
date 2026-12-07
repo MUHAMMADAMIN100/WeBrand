@@ -675,7 +675,10 @@ export const contacts = {
   phone: "+992 988 64 55 43",
   phoneRaw: "+992988645543",
   email: "info@webrand.tj",
-  address: "г. Душанбе, р-н Шохмансур, ул. Абуабдуллохи Рудаки, 405",
+  // The office clients visit. It must read the same as the Google Business
+  // Profile card and `ADDRESS` in lib/jsonLd.ts. The registered address in
+  // `legal` below is a different place and stays as it is.
+  address: "г. Душанбе, ул. Шириншох Шотемура, 21",
   // The legal entity, shown in the footer. Meta's business verification reads
   // it off the site: the Latin spelling must match the application letter for
   // letter — do not "correct" it.

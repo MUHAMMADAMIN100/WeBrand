@@ -21,7 +21,8 @@ const WEBSITE_ID = `${SITE_URL}/#website`
 
 const ADDRESS = {
   '@type': 'PostalAddress',
-  streetAddress: 'ул. Абуабдуллохи Рудаки, 405, р-н Шохмансур',
+  // The office, as in `contacts.address` and the Google Business Profile card.
+  streetAddress: 'ул. Шириншох Шотемура, 21',
   addressLocality: 'Душанбе',
   addressCountry: 'TJ',
 }
