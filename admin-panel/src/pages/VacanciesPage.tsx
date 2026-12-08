@@ -116,8 +116,10 @@ function VacancyCells({ v, onEdit, onDelete, onToggle, sortMode, onMoveStart, on
   )
 }
 
-/** Draggable row — used for in-page drag (normal mode, unfiltered) and for the
- * full-list drag in sort mode. The whole row is the drag target — listeners/
+/** Draggable row — every row is one, filtered or not: in normal mode it drags
+ * within the page, in sort mode across the whole filtered list. With a filter
+ * on, a reorder only moves the visible rows among themselves (useSortableList).
+ * The whole row is the drag target — listeners/
  * attributes live on the <tr>, so it can be grabbed anywhere. Interactive
  * controls inside (toggle, edit, delete) stopPropagation on pointerdown so they
  * stay clickable and never start a drag. The grip is a non-interactive visual
@@ -138,23 +140,6 @@ function SortableVacancyRow({ v, ...handlers }: { v: Vacancy } & RowHandlers) {
     >
       <td className="py-3.5 pl-4 pr-1">
         <span className="inline-flex p-1.5 text-neutral-300 dark:text-neutral-600" aria-hidden="true">
-          <GripVertical className="h-4 w-4" />
-        </span>
-      </td>
-      <VacancyCells v={v} {...handlers} />
-    </tr>
-  )
-}
-
-/** Static row (used while filtered/searched — reordering a subset is ambiguous). */
-function StaticVacancyRow({ v, ...handlers }: { v: Vacancy } & RowHandlers) {
-  return (
-    <tr className="transition-colors hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40">
-      <td className="py-3.5 pl-4 pr-1">
-        <span
-          className="inline-flex p-1.5 text-neutral-200 dark:text-neutral-600"
-          title="Сбросьте фильтры, чтобы перетаскивать, или включите «Сортировка»"
-        >
           <GripVertical className="h-4 w-4" />
         </span>
       </td>
@@ -193,23 +178,21 @@ export default function VacanciesPage() {
     })
   }, [items, filters.status, search])
 
-  // Pagination is shown in normal mode; sort mode hides it and lists everything.
+  // Pagination is shown in normal mode; sort mode hides it and lists every filtered row.
   const pg = usePagination(filtered, 12, `${filters.status}|${search}`)
 
-  // Shared sort mode + drag / quick-move reordering (same across all lists).
+  // Shared sort mode + drag / quick-move reordering (same across all lists). It
+  // reorders the filtered rows among themselves; the filters stay on.
   const { sortMode, toggleSort, onDragEnd, moveToStart, moveToEnd } = useSortableList({
     items,
+    visible: filtered,
     setItems,
     getId: (v) => v.slug,
     patch: patchVacancy,
     toast,
-    onEnterSort: () => setFilters(DEFAULT_FILTERS),
   })
 
-  // Ordinary in-page drag works without sort mode — whenever the list is in its
-  // true order (no filters). Sort mode additionally drags across all pages.
-  const draggable = sortMode || !filtersActive
-  const dragRows = sortMode ? items : pg.pageItems
+  const rows = sortMode ? filtered : pg.pageItems
 
   const load = useCallback(async () => {
     setStatus('loading')
@@ -297,11 +280,17 @@ export default function VacanciesPage() {
       />
 
       {status === 'ready' && items.length > 0 && (
-        <SortModeBar active={sortMode} onToggle={toggleSort} />
+        <SortModeBar active={sortMode} filtered={filtersActive} onToggle={toggleSort} />
       )}
 
-      {status === 'ready' && items.length > 0 && !sortMode && (
-        <FilterBar total={pg.total} from={pg.from} to={pg.to} active={filtersActive} onReset={resetFilters}>
+      {status === 'ready' && items.length > 0 && (
+        <FilterBar
+          total={pg.total}
+          from={sortMode ? 1 : pg.from}
+          to={sortMode ? pg.total : pg.to}
+          active={filtersActive}
+          onReset={resetFilters}
+        >
           <SegmentedControl
             ariaLabel="Статус публикации"
             value={filters.status}
@@ -335,7 +324,7 @@ export default function VacanciesPage() {
             message="Создайте первую вакансию — она появится на публичном сайте."
             action={<Button icon={<Plus className="h-4 w-4" />} onClick={openCreate}>Новая вакансия</Button>}
           />
-        ) : !sortMode && filtered.length === 0 ? (
+        ) : filtered.length === 0 ? (
           <EmptyState
             icon={SearchX}
             title="Ничего не найдено"
@@ -355,31 +344,23 @@ export default function VacanciesPage() {
                   <th className="px-5 py-3 text-right font-semibold">{sortMode ? 'Переместить' : 'Действия'}</th>
                 </tr>
               </thead>
-              {draggable ? (
-                <DndContext
-                  // The live region dnd-kit renders for screen readers goes to <body>, not
-                  // between <table> and <tbody> (a <div> may not live there).
-                  accessibility={{ container: document.body }}
-                  sensors={sensors}
-                  collisionDetection={closestCenter}
-                  modifiers={[restrictToVerticalAxis, restrictToParentElement]}
-                  onDragEnd={onDragEnd}
-                >
-                  <SortableContext items={dragRows.map((v) => v.slug)} strategy={verticalListSortingStrategy}>
-                    <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
-                      {dragRows.map((v) => (
-                        <SortableVacancyRow key={v.slug} v={v} {...rowHandlers} />
-                      ))}
-                    </tbody>
-                  </SortableContext>
-                </DndContext>
-              ) : (
-                <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
-                  {pg.pageItems.map((v) => (
-                    <StaticVacancyRow key={v.slug} v={v} {...rowHandlers} />
-                  ))}
-                </tbody>
-              )}
+              <DndContext
+                // The live region dnd-kit renders for screen readers goes to <body>, not
+                // between <table> and <tbody> (a <div> may not live there).
+                accessibility={{ container: document.body }}
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                modifiers={[restrictToVerticalAxis, restrictToParentElement]}
+                onDragEnd={onDragEnd}
+              >
+                <SortableContext items={rows.map((v) => v.slug)} strategy={verticalListSortingStrategy}>
+                  <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+                    {rows.map((v) => (
+                      <SortableVacancyRow key={v.slug} v={v} {...rowHandlers} />
+                    ))}
+                  </tbody>
+                </SortableContext>
+              </DndContext>
             </table>
           </div>
           {!sortMode && <Pagination page={pg.page} totalPages={pg.totalPages} onChange={pg.setPage} />}

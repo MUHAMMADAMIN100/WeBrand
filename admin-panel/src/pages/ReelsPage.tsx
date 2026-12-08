@@ -128,22 +128,6 @@ function SortableReelRow({ r, ...handlers }: { r: Reel } & RowHandlers) {
   )
 }
 
-function StaticReelRow({ r, ...handlers }: { r: Reel } & RowHandlers) {
-  return (
-    <tr className="transition-colors hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40">
-      <td className="py-3.5 pl-4 pr-1">
-        <span
-          className="inline-flex p-1.5 text-neutral-200 dark:text-neutral-600"
-          title="Сбросьте поиск, чтобы перетаскивать, или включите «Сортировка»"
-        >
-          <GripVertical className="h-4 w-4" />
-        </span>
-      </td>
-      <ReelCells r={r} {...handlers} />
-    </tr>
-  )
-}
-
 export default function ReelsPage() {
   const toast = useToast()
   const [items, setItems] = useState<Reel[]>([])
@@ -173,19 +157,17 @@ export default function ReelsPage() {
 
   const pg = usePagination(filtered, 12, search)
 
+  // Reorders the rows the search leaves on screen among themselves; the search stays.
   const { sortMode, toggleSort, onDragEnd, moveToStart, moveToEnd } = useSortableList({
     items,
+    visible: filtered,
     setItems,
     getId: (r) => r.id,
     patch: patchReel,
     toast,
-    onEnterSort: () => setSearchRaw(''),
   })
 
-  // Ordinary in-page drag works without sort mode — whenever the list is in its
-  // true order (no search). Sort mode additionally drags across all pages.
-  const draggable = sortMode || !filtersActive
-  const dragRows = sortMode ? items : pg.pageItems
+  const rows = sortMode ? filtered : pg.pageItems
 
   const load = useCallback(async () => {
     setStatus('loading')
@@ -248,11 +230,17 @@ export default function ReelsPage() {
       />
 
       {status === 'ready' && items.length > 0 && (
-        <SortModeBar active={sortMode} onToggle={toggleSort} />
+        <SortModeBar active={sortMode} filtered={filtersActive} onToggle={toggleSort} />
       )}
 
-      {status === 'ready' && items.length > 0 && !sortMode && (
-        <FilterBar total={pg.total} from={pg.from} to={pg.to} active={filtersActive} onReset={() => setSearchRaw('')}>
+      {status === 'ready' && items.length > 0 && (
+        <FilterBar
+          total={pg.total}
+          from={sortMode ? 1 : pg.from}
+          to={sortMode ? pg.total : pg.to}
+          active={filtersActive}
+          onReset={() => setSearchRaw('')}
+        >
           <SearchInput
             className="w-full sm:w-auto sm:min-w-[200px] sm:flex-1"
             ariaLabel="Поиск по названию или ссылке"
@@ -280,7 +268,7 @@ export default function ReelsPage() {
             message="Добавьте первый рилс — он появится в разделе «Видео и рилсы» на странице SMM."
             action={<Button icon={<Plus className="h-4 w-4" />} onClick={openCreate}>Новый рилс</Button>}
           />
-        ) : !sortMode && filtered.length === 0 ? (
+        ) : filtered.length === 0 ? (
           <EmptyState
             icon={SearchX}
             title="Ничего не найдено"
@@ -298,31 +286,23 @@ export default function ReelsPage() {
                     <th className="px-5 py-3 text-right font-semibold">{sortMode ? 'Переместить' : 'Действия'}</th>
                   </tr>
                 </thead>
-                {draggable ? (
-                  <DndContext
-                    // The live region dnd-kit renders for screen readers goes to <body>, not
-                    // between <table> and <tbody> (a <div> may not live there).
-                    accessibility={{ container: document.body }}
-                    sensors={sensors}
-                    collisionDetection={closestCenter}
-                    modifiers={[restrictToVerticalAxis, restrictToParentElement]}
-                    onDragEnd={onDragEnd}
-                  >
-                    <SortableContext items={dragRows.map((r) => r.id)} strategy={verticalListSortingStrategy}>
-                      <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
-                        {dragRows.map((r) => (
-                          <SortableReelRow key={r.id} r={r} {...rowHandlers} />
-                        ))}
-                      </tbody>
-                    </SortableContext>
-                  </DndContext>
-                ) : (
-                  <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
-                    {pg.pageItems.map((r) => (
-                      <StaticReelRow key={r.id} r={r} {...rowHandlers} />
-                    ))}
-                  </tbody>
-                )}
+                <DndContext
+                  // The live region dnd-kit renders for screen readers goes to <body>, not
+                  // between <table> and <tbody> (a <div> may not live there).
+                  accessibility={{ container: document.body }}
+                  sensors={sensors}
+                  collisionDetection={closestCenter}
+                  modifiers={[restrictToVerticalAxis, restrictToParentElement]}
+                  onDragEnd={onDragEnd}
+                >
+                  <SortableContext items={rows.map((r) => r.id)} strategy={verticalListSortingStrategy}>
+                    <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+                      {rows.map((r) => (
+                        <SortableReelRow key={r.id} r={r} {...rowHandlers} />
+                      ))}
+                    </tbody>
+                  </SortableContext>
+                </DndContext>
               </table>
             </div>
             {!sortMode && <Pagination page={pg.page} totalPages={pg.totalPages} onChange={pg.setPage} />}

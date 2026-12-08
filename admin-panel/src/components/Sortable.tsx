@@ -10,11 +10,21 @@ export function rowAttributes({ role: _role, ...rest }: DraggableAttributes) {
 }
 
 /**
- * The «Сортировка» toggle shown above a reorderable list. OFF = normal
- * paginated/filtered browsing; ON = the whole list with drag-and-drop across
- * every item (filters/pagination hidden by the page).
+ * The «Сортировка» toggle shown above a reorderable list. OFF = the filtered
+ * list in pages, rows drag within the page; ON = the whole filtered list on one
+ * screen, drag across all of it plus «В начало / В конец». Filters stay on in
+ * both. `filtered` says whether a filter or search narrows the list: then a
+ * reorder only moves the visible rows among themselves, and the hint says so.
  */
-export function SortModeBar({ active, onToggle }: { active: boolean; onToggle: () => void }) {
+export function SortModeBar({
+  active,
+  filtered,
+  onToggle,
+}: {
+  active: boolean
+  filtered: boolean
+  onToggle: () => void
+}) {
   return (
     <div className="mb-4 flex flex-wrap items-center gap-3">
       <Button
@@ -27,12 +37,16 @@ export function SortModeBar({ active, onToggle }: { active: boolean; onToggle: (
         {active ? 'Готово' : 'Сортировка'}
       </Button>
       {active ? (
-        <span className="inline-flex items-center rounded-full bg-lime-soft px-3 py-1.5 text-xs font-medium text-ink-950 dark:bg-lime/15 dark:text-lime">
-          Перетаскивайте строки по всему списку или жмите «В начало / В конец». Фильтры отключены.
+        <span className="inline-flex items-center rounded-2xl bg-lime-soft px-3 py-1.5 text-xs font-medium text-ink-950 dark:bg-lime/15 dark:text-lime">
+          {filtered
+            ? 'Порядок меняется только среди показанных строк, остальные остаются на своих местах. «В начало / В конец» — тоже среди показанных.'
+            : 'Перетаскивайте строки по всему списку или жмите «В начало / В конец».'}
         </span>
       ) : (
         <span className="text-xs text-ink-600 dark:text-ink-400">
-          Включите, чтобы менять порядок перетаскиванием по всему списку (через границы страниц).
+          {filtered
+            ? 'С фильтром строки меняются местами только между собой. «Сортировка» — весь отфильтрованный список без страниц.'
+            : 'Включите, чтобы переносить строки через границы страниц и жать «В начало / В конец».'}
         </span>
       )}
     </div>
