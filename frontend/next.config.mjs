@@ -36,10 +36,29 @@ const nextConfig = {
     // an optimised copy can be kept for a month instead of the default minute.
     minimumCacheTTL: 60 * 60 * 24 * 31,
   },
-  // Retired portfolio filter routes. The tab is gone from the site; a saved or
-  // indexed link still lands on the portfolio instead of a 404.
+  // Addresses that are gone from the site but not from bookmarks, other people's
+  // links and Google's memory: each lands on the page that took its place.
   async redirects() {
-    return [{ source: '/adsprojects', destination: '/#portfolio', permanent: true }]
+    // The previous site had Russian, English (/en) and Tajik (/tj) versions.
+    // Only pages with a real successor are listed; the rest stay a 404, because
+    // a search engine reads a blanket redirect to the home page as one anyway.
+    const previousSite = {
+      about: '/o-kompanii',
+      services: '/#services',
+      portfolio: '/#portfolio',
+      constructor: '/razrabotka-saytov',
+      contacts: '/kontakty',
+    }
+    return [
+      // A retired portfolio filter.
+      { source: '/adsprojects', destination: '/#portfolio', permanent: true },
+      { source: '/:lang(en|tj)', destination: '/', permanent: true },
+      ...Object.entries(previousSite).map(([page, destination]) => ({
+        source: `/:lang(en|tj)?/${page}`,
+        destination,
+        permanent: true,
+      })),
+    ]
   },
   // Two public addresses carry a query string that changes what the page shows.
   // A page that reads its query string cannot be cached — it would be rendered
