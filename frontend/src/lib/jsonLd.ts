@@ -9,6 +9,7 @@
 import { contacts, type FaqItem } from '../data/content'
 import { SERVICE_LINKS } from '../data/serviceLinks'
 import { SITE_URL } from './api'
+import { GOOGLE_MAPS_URL } from './mapLinks'
 import { BRAND } from './seo'
 
 /** How people also spell it — the Latin «Webrand» and the Cyrillic forms
@@ -28,12 +29,20 @@ const ADDRESS = {
 }
 
 /** `contacts.hours` (data/content.ts) for machines. */
-const OPENING_HOURS = {
-  '@type': 'OpeningHoursSpecification',
-  dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-  opens: '09:00',
-  closes: '18:00',
-}
+const OPENING_HOURS = [
+  {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    opens: '09:00',
+    closes: '18:00',
+  },
+  {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: 'Saturday',
+    opens: '09:00',
+    closes: '15:00',
+  },
+]
 
 const AREA_SERVED = [
   { '@type': 'City', name: 'Душанбе' },
@@ -64,6 +73,8 @@ export function organizationJsonLd() {
     image: `${SITE_URL}/og-image.png`,
     email: contacts.email,
     openingHoursSpecification: OPENING_HOURS,
+    geo: { '@type': 'GeoCoordinates', latitude: contacts.map.lat, longitude: contacts.map.lng },
+    hasMap: GOOGLE_MAPS_URL,
     areaServed: AREA_SERVED,
     sameAs: [contacts.socials.instagram, contacts.socials.telegram],
     hasOfferCatalog: {

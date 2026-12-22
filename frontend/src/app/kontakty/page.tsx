@@ -9,6 +9,7 @@ import { SERVICE_H1 } from '../../components/service/headings'
 import { contacts } from '../../data/content'
 import { CONTACTS_PATH } from '../../data/serviceLinks'
 import { agencyPageJsonLd, breadcrumbJsonLd, organizationJsonLd } from '../../lib/jsonLd'
+import { GOOGLE_MAPS_URL, YANDEX_MAPS_URL } from '../../lib/mapLinks'
 import { pageMetadata } from '../../lib/seo'
 
 // The one page that states where the agency is, when it is open and how to
@@ -19,7 +20,7 @@ import { pageMetadata } from '../../lib/seo'
 export const metadata: Metadata = pageMetadata({
   title: 'Контакты WebRand в Душанбе — адрес, телефон, часы работы',
   description:
-    'Офис WebRand: Душанбе, ул. Шириншох Шотемура, 21. Пн–Сб с 9:00 до 18:00. Телефон +992 988 64 55 43, WhatsApp, Telegram, Instagram, info@webrand.tj.',
+    'Офис WebRand: Душанбе, ул. Шириншох Шотемура, 21. Пн–Пт 9:00–18:00, Сб 9:00–15:00. Телефон +992 988 64 55 43, WhatsApp, Telegram, Instagram, info@webrand.tj.',
   path: CONTACTS_PATH,
 })
 
@@ -28,12 +29,9 @@ const CRUMBS = [
   { name: 'Контакты', path: CONTACTS_PATH },
 ]
 
-// Searches by address, not links to a place: the agency's own card on the maps
-// is still being confirmed. Swap them for the card's links once it is live.
-const query = encodeURIComponent('Душанбе, улица Шириншох Шотемура, 21')
 const MAPS = [
-  { label: 'Открыть в Google Картах', href: `https://www.google.com/maps/search/?api=1&query=${query}` },
-  { label: 'Открыть в Яндекс Картах', href: `https://yandex.ru/maps/?text=${query}` },
+  { label: 'Открыть в Google Картах', href: GOOGLE_MAPS_URL },
+  { label: 'Открыть в Яндекс Картах', href: YANDEX_MAPS_URL },
 ]
 
 export default function Page() {

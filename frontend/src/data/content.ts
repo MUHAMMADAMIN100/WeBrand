@@ -567,7 +567,7 @@ export const faq: FaqItem[] = [
   },
   {
     q: "Где находится офис WebRand и когда вы работаете?",
-    a: "Офис — в Душанбе, ул. Шириншох Шотемура, 21. Работаем с понедельника по субботу, с 9:00 до 18:00. Телефон: +992 988 64 55 43.",
+    a: "Офис — в Душанбе, ул. Шириншох Шотемура, 21. Работаем с понедельника по пятницу с 9:00 до 18:00, в субботу с 9:00 до 15:00. Телефон: +992 988 64 55 43.",
   },
 ]
 
@@ -691,7 +691,14 @@ export const contacts = {
   address: "г. Душанбе, ул. Шириншох Шотемура, 21",
   // The same hours as on the Google Business Profile card, and in `OPENING_HOURS`
   // (lib/jsonLd.ts): change them in all three at once.
-  hours: "Пн–Сб, 9:00–18:00",
+  hours: "Пн–Пт 9:00–18:00, Сб 9:00–15:00",
+  // The office on the map: the pin and the id of the Google Business Profile
+  // card. The map links on /kontakty and the structured data are built from it.
+  map: {
+    lat: 38.5790936,
+    lng: 68.7856605,
+    googlePlaceId: "ChIJd6Yp6vfRtTgRfXyzPrYvME0",
+  },
   // The legal entity, shown in the footer. Meta's business verification reads
   // it off the site: the Latin spelling must match the application letter for
   // letter — do not "correct" it.
@@ -703,6 +710,6 @@ export const contacts = {
   socials: {
     telegram: "https://t.me/Webrandushanbe",
     instagram: "https://www.instagram.com/webrand.tj",
-    whatsapp: "https://wa.me/992985829367",
+    whatsapp: "https://wa.me/992988645543",
   },
 }

@@ -9,7 +9,8 @@
 | Телефон | +992 988 64 55 43 |
 | Сайт | https://www.webrand.tj |
 | Email | info@webrand.tj |
-| Часы | Пн–Сб 9:00–18:00, воскресенье — выходной |
+| Часы | Пн–Пт 9:00–18:00, Сб 9:00–15:00, воскресенье — выходной |
+| WhatsApp | https://wa.me/992988645543 |
 | Instagram | https://www.instagram.com/webrand.tj |
 
 ## 1. Карточка в Google (business.google.com)
