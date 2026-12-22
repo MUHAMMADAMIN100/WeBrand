@@ -8,7 +8,7 @@ export const BRAND = 'WebRand'
  *  «маркетинговое агентство в Душанбе». */
 export const HOME_TITLE = 'Маркетинговое агентство в Душанбе — сайты, SMM, брендинг | WebRand'
 export const HOME_DESCRIPTION =
-  'WebRand — маркетинговое агентство в Душанбе: разработка сайтов, SMM-продвижение, таргетированная реклама, дизайн и брендинг. Первая консультация бесплатно.'
+  'WebRand — маркетинговое и рекламное агентство в Душанбе: сайты и приложения, SMM, реклама в Instagram и Google, SEO, дизайн. Первая консультация бесплатно.'
 
 // Per-page <head> builder — the Metadata-API equivalent of the old <Seo> helper.
 // `metadataBase` (set in app/layout.tsx to SITE_URL) turns the relative

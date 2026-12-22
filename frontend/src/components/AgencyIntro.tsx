@@ -1,8 +1,11 @@
-import { ArrowUpRight } from 'lucide-react'
-import { SERVICE_LINKS } from '../data/serviceLinks'
+import { ABOUT_PATH, CONTACTS_PATH } from '../data/serviceLinks'
 import RevealText from './motion/RevealText'
 import { SECTION_H2 } from './service/headings'
+import ServiceList from './service/ServiceList'
 import IntentLink from './ui/IntentLink'
+
+const inlineLink =
+  'rounded font-semibold text-brand-600 underline decoration-brand-300 underline-offset-2 transition-colors hover:text-brand-700 hover:decoration-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600'
 
 /** «Маркетинговое агентство в Душанбе» — the home page in words: who we are,
  *  where, for whom, how we work, and a way into each service's own page. What
@@ -22,45 +25,33 @@ export default function AgencyIntro() {
           Маркетинговое агентство в Душанбе
         </RevealText>
 
-        <div className="mt-10 grid gap-10 md:mt-14 lg:grid-cols-12 lg:gap-10">
-          <div className="max-w-2xl space-y-5 text-base leading-relaxed text-ink-700 lg:col-span-6 lg:text-lg">
-            <p>
-              WebRand — маркетинговое агентство полного цикла из Душанбе. Мы берём на себя всё, что
-              нужно бизнесу, чтобы его находили и выбирали: сайт, фирменный стиль, ведение соцсетей и
-              рекламу. Разработчики, дизайнеры и маркетологи работают в одной команде — вам не нужно
-              искать подрядчиков по отдельности и сводить их работу.
-            </p>
-            <p>
-              С нами работают компании из Таджикистана самых разных сфер: медицина, образование,
-              e-commerce, рестораны, мебель, строительство и услуги. Начинаем с брифинга — изучаем
-              бизнес, аудиторию и конкурентов, — затем предлагаем стратегию и делаем всё на
-              согласованных этапах. После запуска не исчезаем: сопровождаем проект, считаем заявки и
-              помогаем расти.
-            </p>
-          </div>
-
-          <ul className="self-start border-t border-ink-200 lg:col-span-5 lg:col-start-8">
-            {SERVICE_LINKS.map((s) => (
-              <li key={s.key} className="border-b border-ink-200">
-                <IntentLink
-                  href={s.path}
-                  className="group flex items-center gap-4 rounded-xl px-2 py-4 transition-colors duration-300 ease-expo hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 lg:gap-6 lg:px-4 lg:py-5"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-display text-lg font-bold tracking-tight text-ink-950 lg:text-2xl">
-                      {s.name}
-                    </span>
-                    <span className="mt-1 block text-sm leading-snug text-ink-600 lg:text-base">{s.short}</span>
-                  </span>
-                  <ArrowUpRight
-                    className="h-6 w-6 shrink-0 text-ink-950 opacity-50 transition-[transform,opacity] duration-300 ease-expo group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:opacity-100"
-                    aria-hidden="true"
-                  />
-                </IntentLink>
-              </li>
-            ))}
-          </ul>
+        {/* Two columns of text over a full-width list: ten services in one
+            column would run three times the height of the words beside them. */}
+        <div className="mt-10 grid gap-x-10 gap-y-5 text-base leading-relaxed text-ink-700 md:mt-14 lg:grid-cols-2 lg:text-lg">
+          <p>
+            WebRand — маркетинговое и рекламное агентство полного цикла из Душанбе. Мы берём на себя
+            всё, что нужно бизнесу, чтобы его находили и выбирали: сайт, фирменный стиль, ведение
+            соцсетей и рекламу. Разработчики, дизайнеры и маркетологи работают в одной команде — вам не
+            нужно искать подрядчиков по отдельности и сводить их работу. Подробнее — на странице{' '}
+            <IntentLink href={ABOUT_PATH} className={inlineLink}>
+              о компании
+            </IntentLink>
+            .
+          </p>
+          <p>
+            С нами работают компании из Таджикистана самых разных сфер: медицина, образование,
+            e-commerce, рестораны, мебель, строительство и услуги. Начинаем с брифинга — изучаем бизнес,
+            аудиторию и конкурентов, — затем предлагаем стратегию и делаем всё на согласованных этапах.
+            После запуска не исчезаем: сопровождаем проект, считаем заявки и помогаем расти. Обсудить
+            задачу можно и лично —{' '}
+            <IntentLink href={CONTACTS_PATH} className={inlineLink}>
+              адрес и часы работы офиса
+            </IntentLink>
+            .
+          </p>
         </div>
+
+        <ServiceList className="mt-10 md:mt-14" />
       </div>
     </section>
   )

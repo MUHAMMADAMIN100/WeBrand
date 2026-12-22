@@ -1,10 +1,11 @@
 'use client'
 
-import { ArrowDownRight } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { heroTags } from '../data/content'
 import { useModal } from '../context/ModalContext'
 import { requestServiceHighlight } from '../lib/serviceAnchors'
 import Button from './ui/Button'
+import IntentLink from './ui/IntentLink'
 import Magnetic from './motion/Magnetic'
 import HeroVisual from './webgl/HeroVisual'
 
@@ -12,6 +13,9 @@ import HeroVisual from './webgl/HeroVisual'
 // 120px thumbnails cut for the 40px avatars: the full-size logos cost ~100 KB
 // for five dots.
 const TRUSTED = ['sabt', 'todo', 'asan', 'aiva', 'getup'].map((name) => `/hero/trust-${name}.webp`)
+
+const CHIP =
+  'group inline-flex h-11 items-center gap-1.5 rounded-full border border-ink-200 bg-white pl-4 pr-3 text-sm font-semibold text-ink-800 transition-colors duration-300 ease-expo hover:border-ink-950 hover:bg-ink-950 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2'
 
 export default function Hero() {
   const { open: openModal } = useModal()
@@ -88,17 +92,25 @@ export default function Hero() {
           <ul className="flex flex-wrap gap-2">
             {heroTags.map((tag) => (
               <li key={tag.label}>
-                <a
-                  href={tag.href}
-                  onClick={() => requestServiceHighlight(tag.href)}
-                  className="group inline-flex h-11 items-center gap-1.5 rounded-full border border-ink-200 bg-white pl-4 pr-3 text-sm font-semibold text-ink-800 transition-colors duration-300 ease-expo hover:border-ink-950 hover:bg-ink-950 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
-                >
-                  {tag.label}
-                  <ArrowDownRight
-                    className="h-4 w-4 text-ink-400 transition-[color,transform] duration-300 ease-expo group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-hover:text-lime"
-                    aria-hidden="true"
-                  />
-                </a>
+                {/* The arrow says where the chip leads: down this page, or away
+                    to the service's own. */}
+                {tag.href.startsWith('/') ? (
+                  <IntentLink href={tag.href} className={CHIP}>
+                    {tag.label}
+                    <ArrowUpRight
+                      className="h-4 w-4 text-ink-400 transition-[color,transform] duration-300 ease-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-lime"
+                      aria-hidden="true"
+                    />
+                  </IntentLink>
+                ) : (
+                  <a href={tag.href} onClick={() => requestServiceHighlight(tag.href)} className={CHIP}>
+                    {tag.label}
+                    <ArrowDownRight
+                      className="h-4 w-4 text-ink-400 transition-[color,transform] duration-300 ease-expo group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-hover:text-lime"
+                      aria-hidden="true"
+                    />
+                  </a>
+                )}
               </li>
             ))}
           </ul>

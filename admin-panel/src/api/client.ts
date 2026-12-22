@@ -1,5 +1,5 @@
 import { API_BASE } from './config'
-import { notifySite } from './site'
+import { changedPage, notifySite } from './site'
 import { clearTokens, getAccess, getRefresh, setAccess } from './tokens'
 
 // Fired when a refresh attempt fails — AuthContext listens and forces logout.
@@ -66,7 +66,9 @@ export async function apiFetch(path: string, opts: FetchOpts = {}): Promise<Resp
   }
 
   const method = (rest.method || 'GET').toUpperCase()
-  if (res.ok && method !== 'GET' && method !== 'HEAD' && SITE_CONTENT.test(path)) notifySite()
+  if (res.ok && method !== 'GET' && method !== 'HEAD' && SITE_CONTENT.test(path)) {
+    notifySite(changedPage(path, method, rest.body, res.clone()))
+  }
 
   return res
 }

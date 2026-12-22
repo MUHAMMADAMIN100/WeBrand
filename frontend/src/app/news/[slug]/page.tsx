@@ -2,10 +2,16 @@ import type { Metadata } from 'next'
 import { cache } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
+import ArticleCard from '../../../components/ArticleCard'
+import JsonLd from '../../../components/JsonLd'
 import SiteShell from '../../../components/SiteShell'
+import IntentLink from '../../../components/ui/IntentLink'
 import MediaImage from '../../../components/ui/MediaImage'
-import { SITE_URL, formatDate, getNewsArticle, type NewsArticle } from '../../../lib/api'
+import { serviceLink } from '../../../data/serviceLinks'
+import { SITE_URL, formatDate, getAllNews, getNewsArticle, type NewsArticle, type NewsListItem } from '../../../lib/api'
+import { relatedArticles, serviceForArticle } from '../../../lib/articleTopics'
+import { breadcrumbJsonLd, organizationRef } from '../../../lib/jsonLd'
 import { pageMetadata } from '../../../lib/seo'
 
 // Rendered once and served from the cache; refreshed when the admin saves
@@ -49,6 +55,9 @@ export default async function Page({ params }: { params: Promise<Params> }) {
 
   // A missing article is a real 404 — render the standalone NotFound (also 404 SEO).
   if (status === 'notfound') notFound()
+
+  // The whole feed is one cached request, shared with the sitemap.
+  const related = article ? relatedArticles(article, (await getAllNews()).data) : []
 
   return (
     <SiteShell>
@@ -99,7 +108,9 @@ export default async function Page({ params }: { params: Promise<Params> }) {
               dangerouslySetInnerHTML={{ __html: article.body }}
             />
 
-            <div className="mt-14 border-t border-ink-200 pt-8">
+            <ArticleService article={article} />
+
+            <div className="mt-10">
               <Link
                 href="/news"
                 className="group inline-flex h-12 items-center gap-2 rounded-full bg-ink-950 px-6 text-sm font-semibold text-white transition-colors duration-300 ease-expo hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
@@ -111,7 +122,47 @@ export default async function Page({ params }: { params: Promise<Params> }) {
           </article>
         ) : null}
       </main>
+
+      {related.length > 0 && <Related items={related} />}
     </SiteShell>
+  )
+}
+
+/** The way from reading about a subject to the people who do it: the service this
+ *  article is about, picked by `serviceForArticle`. */
+function ArticleService({ article }: { article: NewsArticle }) {
+  const service = serviceLink(serviceForArticle(article))
+  return (
+    <aside aria-labelledby="article-service" className="mt-14 rounded-[1.75rem] bg-ink-950 p-7 text-paper sm:p-9">
+      <p id="article-service" className="font-display text-2xl font-black tracking-tight">
+        {service.name} в Душанбе
+      </p>
+      <p className="mt-3 max-w-xl text-base leading-relaxed text-paper/65">
+        {service.short} Расскажите о задаче — первая консультация бесплатно.
+      </p>
+      <IntentLink
+        href={service.path}
+        className="group mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-lime px-6 py-3 text-sm font-semibold text-ink-950 transition-colors duration-300 ease-expo hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950"
+      >
+        Подробнее об услуге
+        <ArrowRight className="h-4 w-4 transition-transform duration-300 ease-expo group-hover:translate-x-1" aria-hidden="true" />
+      </IntentLink>
+    </aside>
+  )
+}
+
+function Related({ items }: { items: NewsListItem[] }) {
+  return (
+    <section aria-labelledby="related" className="mx-auto max-w-[88rem] px-5 pb-20 md:pb-28 lg:px-10">
+      <h2 id="related" className="border-t border-ink-200 pt-12 text-3xl font-extrabold tracking-tight text-ink-950 md:pt-16">
+        Читайте также
+      </h2>
+      <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 md:mt-10 lg:grid-cols-3 lg:gap-x-8">
+        {items.map((item) => (
+          <ArticleCard key={item.slug} item={item} titleLevel="h3" />
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -130,19 +181,18 @@ function ArticleJsonLd({ article }: { article: NewsArticle }) {
     datePublished: article.published_at,
     dateModified: article.updated_at || article.published_at,
     inLanguage: 'ru-RU',
-    author: { '@type': 'Organization', name: 'WebRand', url: SITE_URL },
+    author: organizationRef(),
     publisher: {
-      '@type': 'Organization',
-      name: 'WebRand',
-      logo: { '@type': 'ImageObject', url: `${SITE_URL}/og-image.png` },
+      ...organizationRef(),
+      logo: { '@type': 'ImageObject', url: `${SITE_URL}/logos/favicon-logo.png` },
     },
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
   }
 
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-    />
-  )
+  const crumbs = [
+    { name: 'Главная', path: '/' },
+    { name: 'Блог', path: '/news' },
+    { name: article.title, path: `/news/${article.slug}` },
+  ]
+  return <JsonLd data={[jsonLd, breadcrumbJsonLd(crumbs)]} />
 }

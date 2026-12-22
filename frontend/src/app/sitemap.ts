@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { SITE_URL, getAllNews, getProjects } from '../lib/api'
-import { SERVICE_LINKS } from '../data/serviceLinks'
+import { ABOUT_PATH, CONTACTS_PATH, SERVICE_LINKS } from '../data/serviceLinks'
 
 // The core pages, the service pages, every published article and case. Cached
 // like the pages themselves (see lib/api.ts): refreshed when the admin saves
@@ -13,6 +13,8 @@ export const revalidate = 300
 const CORE: { path: string; priority: number }[] = [
   { path: '/', priority: 1 },
   ...SERVICE_LINKS.map((s) => ({ path: s.path, priority: 0.9 })),
+  { path: ABOUT_PATH, priority: 0.7 },
+  { path: CONTACTS_PATH, priority: 0.7 },
   { path: '/brief', priority: 0.6 },
   { path: '/vacancies', priority: 0.5 },
   { path: '/news', priority: 0.6 },

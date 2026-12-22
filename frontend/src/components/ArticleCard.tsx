@@ -7,7 +7,16 @@ import MediaImage from './ui/MediaImage'
  *  and for crawlers, so it ships no animation library — the hover is CSS.
  *  Titles are set in Manrope, not the display face: real headlines run long,
  *  and a wide grotesque turns them into a wall. */
-export default function ArticleCard({ item, index = 99 }: { item: NewsListItem; index?: number }) {
+export default function ArticleCard({
+  item,
+  index = 99,
+  titleLevel: Title = 'h2',
+}: {
+  item: NewsListItem
+  index?: number
+  /** `h3` where the cards sit under a section heading of their own. */
+  titleLevel?: 'h2' | 'h3'
+}) {
   return (
     <article className="group relative flex h-full flex-col">
       <div className="relative aspect-[16/10] overflow-hidden rounded-[1.75rem] bg-paper-2">
@@ -36,7 +45,7 @@ export default function ArticleCard({ item, index = 99 }: { item: NewsListItem; 
         <time className="text-sm font-semibold text-ink-600" dateTime={item.published_at}>
           {formatDate(item.published_at)}
         </time>
-        <h2 className="mt-2 line-clamp-3 text-xl font-extrabold leading-snug tracking-tight text-ink-950 lg:text-[1.375rem]">
+        <Title className="mt-2 line-clamp-3 text-xl font-extrabold leading-snug tracking-tight text-ink-950 lg:text-[1.375rem]">
           {/* Stretched link: the whole card is the target, the title is its name. */}
           <IntentLink
             href={`/news/${item.slug}`}
@@ -44,7 +53,7 @@ export default function ArticleCard({ item, index = 99 }: { item: NewsListItem; 
           >
             {item.title}
           </IntentLink>
-        </h2>
+        </Title>
         <p className="mt-3 line-clamp-3 text-base leading-relaxed text-ink-600">{item.excerpt}</p>
         <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-ink-950" aria-hidden="true">
           Читать статью

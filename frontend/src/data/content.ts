@@ -8,8 +8,9 @@ export const nav = [
 
 export type HeroTag = {
   label: string
-  /** In-page anchor the chip scrolls to — a `service-<id>` card in <Services>,
-   *  or the section itself when no single card covers the tag. */
+  /** Where the chip leads: a `service-<id>` card in <Services> (or the section
+   *  itself when no single card covers the tag), or a service's own page when the
+   *  home page has no card for it. */
   href: string
 }
 
@@ -17,8 +18,9 @@ export const heroTags: HeroTag[] = [
   { label: "Разработка сайтов", href: "#service-1" },
   { label: "Дизайн / Брендинг", href: "#service-3" },
   { label: "SMM", href: "#service-4" },
-  // Своей карточки нет — ближайшее совпадение это подуслуга «Таргет» в SMM.
-  { label: "SEO / Контекстная реклама", href: "#service-4" },
+  // Карточек на главной нет — ведём на страницы услуг.
+  { label: "SEO", href: "/seo-prodvizhenie" },
+  { label: "Контекстная реклама", href: "/kontekstnaya-reklama" },
   // Своей карточки нет и категории в портфолио тоже — ведём в блок целиком.
   { label: "Анимация", href: "#services" },
 ]
@@ -532,6 +534,10 @@ export type FaqItem = {
 // as FAQPage structured data on the home page, so keep it factual.
 export const faq: FaqItem[] = [
   {
+    q: "Чем занимается WebRand?",
+    a: "WebRand — маркетинговое и рекламное агентство полного цикла в Душанбе. Мы разрабатываем сайты и мобильные приложения, создаём логотипы и фирменный стиль, ведём соцсети, снимаем Reels, запускаем рекламу в Instagram, Facebook, Google и Яндексе, занимаемся SEO и подключаем онлайн-оплату.",
+  },
+  {
     q: "Сколько времени занимает разработка сайта?",
     a: "Лендинг — 7–14 дней, корпоративный сайт — 14–30 дней, интернет-магазин — 21–45 дней, web-приложение — от 30 дней. Точный срок называем после брифинга, когда понятен объём работ.",
   },
@@ -558,6 +564,10 @@ export const faq: FaqItem[] = [
   {
     q: "Как быстро вы отвечаете на заявку?",
     a: "В рабочее время — в течение пары часов. Позвоним, только если вы сами попросите.",
+  },
+  {
+    q: "Где находится офис WebRand и когда вы работаете?",
+    a: "Офис — в Душанбе, ул. Шириншох Шотемура, 21. Работаем с понедельника по субботу, с 9:00 до 18:00. Телефон: +992 988 64 55 43.",
   },
 ]
 
@@ -679,6 +689,9 @@ export const contacts = {
   // Profile card and `ADDRESS` in lib/jsonLd.ts. The registered address in
   // `legal` below is a different place and stays as it is.
   address: "г. Душанбе, ул. Шириншох Шотемура, 21",
+  // The same hours as on the Google Business Profile card, and in `OPENING_HOURS`
+  // (lib/jsonLd.ts): change them in all three at once.
+  hours: "Пн–Сб, 9:00–18:00",
   // The legal entity, shown in the footer. Meta's business verification reads
   // it off the site: the Latin spelling must match the application letter for
   // letter — do not "correct" it.

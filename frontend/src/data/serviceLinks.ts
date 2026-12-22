@@ -1,11 +1,22 @@
-// The five service pages, as the rest of the site links to them: the footer,
-// the service cards on the home page, the agency block above the FAQ and the
-// «Другие услуги» row at the bottom of every service page.
+// The service pages, as the rest of the site links to them: the footer, the
+// service cards on the home page, the agency block above the FAQ, the «Другие
+// услуги» row at the bottom of every service page and the block that closes an
+// article.
 //
 // Kept tiny and free of page copy on purpose: client components import it, and
 // the long texts in servicePages.ts must not ride along into their chunks.
 
-export type ServiceKey = 'dev' | 'smm' | 'ads' | 'design' | 'payments'
+export type ServiceKey =
+  | 'dev'
+  | 'apps'
+  | 'smm'
+  | 'reels'
+  | 'agency'
+  | 'ads'
+  | 'context'
+  | 'seo'
+  | 'design'
+  | 'payments'
 
 export type ServiceLink = {
   key: ServiceKey
@@ -22,16 +33,46 @@ export const SERVICE_LINKS: ServiceLink[] = [
     short: 'Лендинги, корпоративные сайты, интернет-магазины и web-приложения.',
   },
   {
+    key: 'apps',
+    path: '/mobilnye-prilozheniya',
+    name: 'Мобильные приложения',
+    short: 'Приложения для iOS и Android: от прототипа до публикации.',
+  },
+  {
     key: 'smm',
     path: '/smm',
     name: 'SMM-продвижение',
     short: 'Контент-план, визуал, Reels, таргет и аналитика для соцсетей.',
   },
   {
+    key: 'reels',
+    path: '/semka-reels',
+    name: 'Съёмка Reels',
+    short: 'Идея, сценарий, съёмка и монтаж коротких видео.',
+  },
+  {
+    key: 'agency',
+    path: '/reklamnoe-agentstvo',
+    name: 'Рекламное агентство',
+    short: 'Реклама в интернете, ролики и креативы в одной команде.',
+  },
+  {
     key: 'ads',
     path: '/targetirovannaya-reklama',
     name: 'Таргетированная реклама',
     short: 'Реклама в Instagram и Facebook, настроенная на заявки.',
+  },
+  {
+    key: 'context',
+    path: '/kontekstnaya-reklama',
+    name: 'Контекстная реклама',
+    short: 'Google Ads и Яндекс Директ для тех, кто уже ищет вашу услугу.',
+  },
+  {
+    key: 'seo',
+    path: '/seo-prodvizhenie',
+    name: 'SEO-продвижение',
+    short: 'Google, Яндекс, карты и ответы ИИ: чтобы вас находили.',
   },
   {
     key: 'design',
@@ -46,6 +87,10 @@ export const SERVICE_LINKS: ServiceLink[] = [
     short: 'Приём оплаты на сайте: карты, Алиф, Душанбе Сити, ESHATA.',
   },
 ]
+
+/** The two pages about the agency itself, linked from the footer. */
+export const ABOUT_PATH = '/o-kompanii'
+export const CONTACTS_PATH = '/kontakty'
 
 export function serviceLink(key: ServiceKey): ServiceLink {
   const link = SERVICE_LINKS.find((s) => s.key === key)

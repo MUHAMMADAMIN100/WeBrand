@@ -1,5 +1,7 @@
 import { revalidatePath, revalidateTag } from 'next/cache'
+import { after } from 'next/server'
 import { API_BASE, API_TAG } from '../../../lib/api'
+import { changedPaths, submitToIndexNow } from '../../../lib/indexNow'
 
 // The admin panel calls this right after it saves, deletes or reorders content,
 // so the cached pages are rebuilt on their next visit instead of waiting out
@@ -9,6 +11,9 @@ import { API_BASE, API_TAG } from '../../../lib/api'
 // `Authorization: Bearer <access>` it uses against the API; this handler asks
 // the API whether that token belongs to a staff user and drops the cache only
 // if it does. No shared secret to configure, none to leak from a browser bundle.
+//
+// The body may name the pages that changed — `{ "paths": ["/news/some-slug"] }` —
+// and those are reported to Bing and Yandex once the answer has gone out.
 
 // A token-authenticated endpoint carries no ambient credentials (no cookies),
 // so any origin may reach it: the admin's origin, a preview build, localhost.
@@ -53,5 +58,8 @@ export async function POST(request: Request) {
   // The data, then every page rendered from it (and the sitemap).
   revalidateTag(API_TAG)
   revalidatePath('/', 'layout')
+
+  const paths = changedPaths(await request.json().catch(() => null))
+  if (paths.length) after(() => submitToIndexNow(paths))
   return json({ revalidated: true }, 200)
 }

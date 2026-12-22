@@ -1,10 +1,9 @@
 /** Anchor ids of the service cards in <Services>, plus the event the hero chips
  *  fire to flag which card they just sent the user to.
  *
- *  Why an event and not just the hash: two chips point at the same card («SMM»
- *  and «SEO / Контекстная реклама»), and clicking one chip twice leaves the hash
- *  untouched. `hashchange` never fires in either case, so a hash-only highlight
- *  would play once and then stay silent. */
+ *  Why an event and not just the hash: clicking one chip twice leaves the hash
+ *  untouched, so `hashchange` never fires and a hash-only highlight would play
+ *  once and then stay silent. */
 
 export const SERVICE_HIGHLIGHT_EVENT = 'webrand:service-highlight'
 

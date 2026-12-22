@@ -23,7 +23,10 @@ function pageHref(p: number): string {
 }
 
 export function newsIndexMetadata(page: number): Metadata {
-  return pageMetadata({ title: PAGE_TITLE, description: PAGE_DESC, path: pageHref(page) })
+  // Pages 2, 3… are pages of their own: with the first one's title and description
+  // a search engine sees five copies of it.
+  const suffix = page > 1 ? ` — страница ${page}` : ''
+  return pageMetadata({ title: PAGE_TITLE + suffix, description: (page > 1 ? `Страница ${page}. ` : '') + PAGE_DESC, path: pageHref(page) })
 }
 
 export default async function NewsIndex({ page }: { page: number }) {

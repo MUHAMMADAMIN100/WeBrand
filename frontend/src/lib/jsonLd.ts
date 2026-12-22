@@ -27,6 +27,14 @@ const ADDRESS = {
   addressCountry: 'TJ',
 }
 
+/** `contacts.hours` (data/content.ts) for machines. */
+const OPENING_HOURS = {
+  '@type': 'OpeningHoursSpecification',
+  dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  opens: '09:00',
+  closes: '18:00',
+}
+
 const AREA_SERVED = [
   { '@type': 'City', name: 'Душанбе' },
   { '@type': 'Country', name: 'Таджикистан' },
@@ -44,17 +52,18 @@ function providerRef() {
   }
 }
 
-/** The agency itself, in full — on the home page. */
+/** The agency itself, in full — on the home page, «О компании» and «Контакты». */
 export function organizationJsonLd() {
   return {
     '@context': 'https://schema.org',
     ...providerRef(),
     alternateName: ALTERNATE_NAMES,
     description:
-      'Маркетинговое агентство полного цикла в Душанбе: разработка сайтов, SMM-продвижение, таргетированная реклама, дизайн и брендинг, онлайн-эквайринг.',
+      'Маркетинговое и рекламное агентство полного цикла в Душанбе: разработка сайтов и мобильных приложений, SMM-продвижение, съёмка Reels, таргетированная и контекстная реклама, SEO, дизайн и брендинг, онлайн-эквайринг.',
     logo: `${SITE_URL}/logos/favicon-logo.png`,
     image: `${SITE_URL}/og-image.png`,
     email: contacts.email,
+    openingHoursSpecification: OPENING_HOURS,
     areaServed: AREA_SERVED,
     sameAs: [contacts.socials.instagram, contacts.socials.telegram],
     hasOfferCatalog: {
@@ -85,6 +94,19 @@ export function websiteJsonLd() {
 /** The organisation as the author/publisher of a page (articles, cases). */
 export function organizationRef() {
   return { '@type': 'Organization', '@id': ORG_ID, name: BRAND, url: `${SITE_URL}/` }
+}
+
+/** A page whose subject is the agency itself. */
+export function agencyPageJsonLd(type: 'AboutPage' | 'ContactPage', name: string, path: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': type,
+    name,
+    url: `${SITE_URL}${path}`,
+    inLanguage: 'ru-RU',
+    isPartOf: { '@id': WEBSITE_ID },
+    mainEntity: { '@id': ORG_ID },
+  }
 }
 
 export type Crumb = { name: string; path: string }

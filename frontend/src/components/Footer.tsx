@@ -3,7 +3,7 @@
 import { ArrowUp, Instagram, Send } from 'lucide-react'
 import Link from 'next/link'
 import { contacts, nav } from '../data/content'
-import { SERVICE_LINKS } from '../data/serviceLinks'
+import { ABOUT_PATH, CONTACTS_PATH, SERVICE_LINKS } from '../data/serviceLinks'
 import { useModal } from '../context/ModalContext'
 import { openTelegram } from '../lib/telegram'
 import Button from './ui/Button'
@@ -12,6 +12,10 @@ import SectionLink from './ui/SectionLink'
 
 const linkClass =
   'rounded font-display text-xl font-bold tracking-tight text-paper transition-colors duration-300 hover:text-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime focus-visible:ring-offset-4 focus-visible:ring-offset-ink-950 lg:text-2xl'
+
+// The header's links, except that «О компании» opens the page about the agency:
+// at the end of a page there is room for more than the home page's section.
+const links = nav.map((item) => (item.href === '#about' ? { ...item, href: ABOUT_PATH } : item))
 
 export default function Footer() {
   const { open: openModal } = useModal()
@@ -46,12 +50,13 @@ export default function Footer() {
                 {contacts.phone}
               </a>
               <p className="text-balance text-base leading-relaxed text-paper/65">{contacts.address}</p>
+              <p className="text-base leading-relaxed text-paper/65">{contacts.hours}</p>
             </address>
           </div>
 
           <div className="flex flex-col gap-10 lg:col-span-7 lg:items-end">
             <nav aria-label="Навигация в подвале" className="flex flex-wrap gap-x-8 gap-y-4 lg:justify-end">
-              {nav.map((item) =>
+              {links.map((item) =>
                 item.href.startsWith('/') ? (
                   <Link key={item.href} href={item.href} className={linkClass}>
                     {item.label}
@@ -67,6 +72,9 @@ export default function Footer() {
               <Link href="/news" className={linkClass}>
                 Блог
               </Link>
+              <IntentLink href={CONTACTS_PATH} className={linkClass}>
+                Контакты
+              </IntentLink>
             </nav>
 
             {/* Every service page, from every page of the site. Prefetched on

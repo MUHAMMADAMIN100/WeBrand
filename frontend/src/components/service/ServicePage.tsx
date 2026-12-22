@@ -2,19 +2,24 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Check, Phone } from 'lucide-react'
 import SiteShell from '../SiteShell'
+import ArticleCard from '../ArticleCard'
+import Breadcrumbs from '../Breadcrumbs'
 import CTA from '../CTA'
 import Faq from '../Faq'
 import JsonLd from '../JsonLd'
 import RevealText from '../motion/RevealText'
 import Button from '../ui/Button'
 import IntentLink from '../ui/IntentLink'
+import ProcessSteps from './ProcessSteps'
+import RichText from './RichText'
 import ServiceCaseCard from './ServiceCaseCard'
 import { SECTION_H2, SERVICE_H1 } from './headings'
-import { contacts, processSteps, type PortfolioItem } from '../../data/content'
-import { SERVICE_LINKS, type ServiceKey } from '../../data/serviceLinks'
+import { contacts, type PortfolioItem } from '../../data/content'
+import { serviceLink, type ServiceKey } from '../../data/serviceLinks'
 import type { CaseBlock, ServicePageData } from '../../data/servicePages'
+import { getAllNews, type NewsListItem } from '../../lib/api'
+import { articlesForService } from '../../lib/articleTopics'
 import { breadcrumbJsonLd, faqJsonLd, serviceJsonLd, type Crumb } from '../../lib/jsonLd'
-import { cn } from '../../lib/utils'
 
 // One service page: what the service is, what it includes, proof, how we work,
 // questions, the other services, and the way to get in touch.
@@ -35,8 +40,11 @@ type Props = {
   extra?: ReactNode
 }
 
-export default function ServicePage({ page, projects = [], proof, extra }: Props) {
+export default async function ServicePage({ page, projects = [], proof, extra }: Props) {
   const cases = proof ? null : pickCases(page, projects)
+  // One cached request for the whole list, shared with the sitemap and the articles.
+  const { data: news } = await getAllNews()
+  const articles = articlesForService(page.key, news)
   const crumbs: Crumb[] = [
     { name: 'Главная', path: '/' },
     { name: page.name, path: page.path },
@@ -68,9 +76,10 @@ export default function ServicePage({ page, projects = [], proof, extra }: Props
         {cases && <Cases block={cases.block} items={cases.items} />}
         <About page={page} />
         {extra}
-        <Process />
+        <ProcessSteps />
         <Faq items={page.faq} title={page.faqTitle} directions={[page.direction]} />
-        <OtherServices current={page.key} />
+        {articles.length > 0 && <Articles items={articles} />}
+        <OtherServices keys={page.related} />
         <CTA />
       </main>
     </SiteShell>
@@ -140,34 +149,6 @@ function Header({ page, crumbs, hasWork }: { page: ServicePageData; crumbs: Crum
   )
 }
 
-function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
-  return (
-    <nav aria-label="Навигационная цепочка">
-      <ol className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink-600">
-        {crumbs.map((c, i) =>
-          i === crumbs.length - 1 ? (
-            <li key={c.path} aria-current="page" className="text-ink-950">
-              {c.name}
-            </li>
-          ) : (
-            <li key={c.path} className="flex items-center gap-2">
-              <Link
-                href={c.path}
-                className="rounded transition-colors duration-200 hover:text-ink-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
-              >
-                {c.name}
-              </Link>
-              <span aria-hidden="true" className="text-ink-300">
-                /
-              </span>
-            </li>
-          ),
-        )}
-      </ol>
-    </nav>
-  )
-}
-
 function SectionHead({ title, lead }: { title: string; lead?: string }) {
   return (
     <div className="mb-10 flex flex-col gap-5 md:mb-14 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
@@ -199,6 +180,14 @@ function Formats({ page }: { page: ServicePageData }) {
                   </li>
                 ))}
               </ul>
+              {f.link && (
+                <IntentLink
+                  href={serviceLink(f.link.to).path}
+                  className="mb-6 self-start rounded text-base font-semibold text-ink-950 underline decoration-ink-300 underline-offset-4 transition-colors duration-300 hover:decoration-ink-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+                >
+                  {f.link.text}
+                </IntentLink>
+              )}
               {(f.timeline || f.bestFor) && (
                 <dl className="mt-auto grid gap-4 border-t border-ink-200 pt-5 sm:grid-cols-[minmax(7rem,auto)_1fr] sm:gap-8">
                   {f.timeline && (
@@ -259,8 +248,10 @@ function About({ page }: { page: ServicePageData }) {
 
         <div className="mt-10 grid gap-12 md:mt-14 lg:grid-cols-12 lg:gap-10">
           <div className="max-w-2xl space-y-5 text-base leading-relaxed text-ink-700 lg:col-span-6 lg:text-lg">
-            {page.about.paragraphs.map((p) => (
-              <p key={p.slice(0, 32)}>{p}</p>
+            {page.about.paragraphs.map((p, i) => (
+              <p key={i}>
+                <RichText text={p} />
+              </p>
             ))}
           </div>
 
@@ -286,62 +277,25 @@ function About({ page }: { page: ServicePageData }) {
   )
 }
 
-/** The home page's «Как мы работаем», without its scroll-driven scene: on a
- *  service page it is one section among many, not the page's centrepiece. */
-function Process() {
+/** What the blog has on this subject. Hidden while it has nothing. */
+function Articles({ items }: { items: NewsListItem[] }) {
   return (
-    <section className="relative isolate bg-ink-950 py-16 text-paper md:py-24">
-      <div className="bg-grid-dark pointer-events-none absolute inset-0 -z-10 opacity-60" aria-hidden="true" />
+    <section className="relative pb-16 md:pb-24">
       <div className={container}>
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-          <RevealText as="h2" className={SECTION_H2}>
-            Как мы работаем
-          </RevealText>
-          <p className="max-w-sm text-base leading-relaxed text-paper/65 lg:pb-2 lg:text-right">
-            Прозрачный процесс — от первой встречи до запуска и масштабирования.
-          </p>
+        <RevealText as="h2" className={`${SECTION_H2} text-ink-950`}>
+          Статьи по теме
+        </RevealText>
+        <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 md:mt-14 lg:grid-cols-3 lg:gap-x-8">
+          {items.map((item) => (
+            <ArticleCard key={item.slug} item={item} titleLevel="h3" />
+          ))}
         </div>
-        {/* Four in a row only from xl: at 1024 a quarter is too narrow for «Реализация». */}
-        <ol className="mt-10 grid gap-4 sm:grid-cols-2 md:mt-14 xl:grid-cols-4">
-          {processSteps.map((step, i) => {
-            const last = i === processSteps.length - 1
-            return (
-              <li
-                key={step.num}
-                className={cn(
-                  'flex min-h-[14rem] flex-col justify-between overflow-hidden rounded-[2rem] p-7',
-                  last ? 'bg-lime text-ink-950' : 'border border-white/10 bg-white/[0.04]',
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'hollow font-display text-[clamp(3.5rem,7vw,5.5rem)] font-black leading-none tracking-[-0.05em]',
-                    last ? 'text-ink-950/50' : 'text-paper/35',
-                  )}
-                >
-                  {step.num}
-                </span>
-                <div className="mt-8">
-                  <h3 className="font-display text-2xl font-black tracking-tight">
-                    <span className="sr-only">Шаг {i + 1}. </span>
-                    {step.title}
-                  </h3>
-                  <p className={cn('mt-3 text-base leading-relaxed', last ? 'text-ink-950/75' : 'text-paper/65')}>
-                    {step.desc}
-                  </p>
-                </div>
-              </li>
-            )
-          })}
-        </ol>
       </div>
     </section>
   )
 }
 
-function OtherServices({ current }: { current: ServiceKey }) {
-  const others = SERVICE_LINKS.filter((s) => s.key !== current)
+function OtherServices({ keys }: { keys: ServiceKey[] }) {
   return (
     <section className="relative pb-16 md:pb-24">
       <div className={container}>
@@ -350,7 +304,7 @@ function OtherServices({ current }: { current: ServiceKey }) {
         </RevealText>
         {/* Four in a row only from xl: at 1024 a quarter is too narrow for «Таргетированная». */}
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 md:mt-14 xl:grid-cols-4">
-          {others.map((s) => (
+          {keys.map(serviceLink).map((s) => (
             <li key={s.key}>
               <IntentLink
                 href={s.path}
