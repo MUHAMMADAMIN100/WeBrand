@@ -689,6 +689,9 @@ export const contacts = {
   // Profile card and `ADDRESS` in lib/jsonLd.ts. The registered address in
   // `legal` below is a different place and stays as it is.
   address: "г. Душанбе, ул. Шириншох Шотемура, 21",
+  // There is no sign on the building, so /kontakty says which floor to go to.
+  // Kept apart from `address`, which has to read as on the Google card.
+  floor: "2 этаж",
   // The same hours as on the Google Business Profile card, and in `OPENING_HOURS`
   // (lib/jsonLd.ts): change them in all three at once.
   hours: "Пн–Пт 9:00–18:00, Сб 9:00–15:00",

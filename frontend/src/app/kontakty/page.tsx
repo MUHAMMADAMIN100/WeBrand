@@ -67,6 +67,7 @@ export default function Page() {
                   <div>
                     <dt className="text-sm text-paper/65">Адрес</dt>
                     <dd className="mt-1 text-lg font-semibold leading-snug">{contacts.address}</dd>
+                    <dd className="mt-1 text-base text-paper/65">{contacts.floor}</dd>
                   </div>
                   <div>
                     <dt className="text-sm text-paper/65">Часы работы</dt>
