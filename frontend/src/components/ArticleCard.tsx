@@ -11,11 +11,15 @@ export default function ArticleCard({
   item,
   index = 99,
   titleLevel: Title = 'h2',
+  showDate = true,
 }: {
   item: NewsListItem
   index?: number
   /** `h3` where the cards sit under a section heading of their own. */
   titleLevel?: 'h2' | 'h3'
+  /** Off on a service page: Google took the date of the first article for the
+   *  date of the page and printed it in the search result. */
+  showDate?: boolean
 }) {
   return (
     <article className="group relative flex h-full flex-col">
@@ -42,10 +46,12 @@ export default function ArticleCard({
       </div>
 
       <div className="mt-5 flex flex-1 flex-col px-1">
-        <time className="text-sm font-semibold text-ink-600" dateTime={item.published_at}>
-          {formatDate(item.published_at)}
-        </time>
-        <Title className="mt-2 line-clamp-3 text-xl font-extrabold leading-snug tracking-tight text-ink-950 lg:text-[1.375rem]">
+        {showDate && (
+          <time className="mb-2 text-sm font-semibold text-ink-600" dateTime={item.published_at}>
+            {formatDate(item.published_at)}
+          </time>
+        )}
+        <Title className="line-clamp-3 text-xl font-extrabold leading-snug tracking-tight text-ink-950 lg:text-[1.375rem]">
           {/* Stretched link: the whole card is the target, the title is its name. */}
           <IntentLink
             href={`/news/${item.slug}`}

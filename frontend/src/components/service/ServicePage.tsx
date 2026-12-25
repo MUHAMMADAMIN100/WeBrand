@@ -287,7 +287,7 @@ function Articles({ items }: { items: NewsListItem[] }) {
         </RevealText>
         <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 md:mt-14 lg:grid-cols-3 lg:gap-x-8">
           {items.map((item) => (
-            <ArticleCard key={item.slug} item={item} titleLevel="h3" />
+            <ArticleCard key={item.slug} item={item} titleLevel="h3" showDate={false} />
           ))}
         </div>
       </div>
